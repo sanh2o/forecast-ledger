@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forecast ledger: how well was India's monsoon rain forecast?</title>
+<meta name="description" content="Two global weather models scored against India's own rain record for the 2025 monsoon, district by district, plus a daily record of official warnings.">
+<link rel="stylesheet" href="css/site.css"><script defer src="js/model.js"></script><script defer src="js/page.js"></script></head>
+<body><header class="top"><div><b>Forecast ledger</b><a href="#heavy">Heavy rain</a><a href="#find">Find a district</a><a href="#months">By month</a><a href="#live">Live warnings</a><a href="#method">Method</a></div></header>
+<main>
+<p id="partial" class="warn" hidden></p>
+<h1 id="claim">Loading…</h1><p class="lede" id="lede"></p>
+<h2 id="heavy">Heavy rain, three ways to forecast it</h2><p id="heavyText"></p>
+<div class="three"><section class="card"><h3>Heavy-rain days caught</h3><p class="small">Share of days with 64.5 mm or more that the forecast also put at 64.5 mm or more</p><div id="cPod"></div></section>
+<section class="card"><h3>Heavy forecasts that came true</h3><p class="small">Share of forecasts of 64.5 mm or more that were followed by that much rain</p><div id="cTrue"></div></section>
+<section class="card"><h3>Caught with equal alarms</h3><p class="small" id="eqNote"></p><div id="cEq"></div></section></div>
+<p class="small">Thin lines show the 95% range from resampling whole weeks.</p>
+<p id="equalText"></p>
+<h3 id="missTitle"></h3><div class="card"><div class="seg" id="missBar" role="img"></div><ul class="key" id="missKey"></ul></div><p id="missText"></p>
+<h2 id="find">Find a district</h2><p>Each dot is a district. Darker means the forecast followed the day-to-day rain more closely.</p>
+<p class="row"><label for="mdl">Forecast</label><select id="mdl"><option value="e">ECMWF</option><option value="g">GFS</option><option value="y">Same as yesterday</option></select></p>
+<div class="two"><div class="card"><div id="map"></div><div id="ramp"></div></div><div class="card"><label for="q">District</label><input id="q" list="names" autocomplete="off" placeholder="Type a name, e.g. Ratnagiri"><datalist id="names"></datalist><div id="place" aria-live="polite"></div></div></div>
+<details><summary>All districts as a table</summary><div class="card wrap tall"><table id="tb"><thead><tr><th>District</th><th class="r">Rain, mm</th><th class="r">ECMWF match</th><th class="r">GFS match</th><th class="r">Heavy days</th><th class="r">ECMWF caught</th><th class="r">GFS caught</th></tr></thead><tbody></tbody></table></div></details>
+<h2 id="months">By month</h2><p id="monthText"></p><div class="card wrap"><table id="mt"><thead><tr><th>Month</th><th class="r">Heavy district-days</th><th class="r">ECMWF match</th><th class="r">GFS match</th><th class="r">ECMWF caught</th><th class="r">GFS caught</th></tr></thead><tbody></tbody></table></div>
+<h2 id="live">Live record of official warnings</h2><p id="liveText"></p><div class="card wrap"><table id="lv"><thead><tr><th>Captured</th><th>Districts with a warning for the first day</th><th class="r">Red</th><th class="r">Orange</th><th class="r">Yellow</th><th class="r">Not updated that day</th></tr></thead><tbody></tbody></table><ul class="key short"><li class="red">Red</li><li class="orange">Orange</li><li class="yellow">Yellow</li></ul></div>
+<p id="leadText"></p>
+<h2 id="method">Method and limits</h2><div id="methodText"></div>
+<footer><p>Observed rain and warnings: India Meteorological Department. Forecasts: ECMWF and NOAA GFS through <a href="https://open-meteo.com/en/docs/historical-forecast-api">Open-Meteo</a> (CC BY 4.0). This page is independent and is not a forecast or a warning. For warnings, use <a href="https://mausam.imd.gov.in/">IMD</a>.</p></footer>
+</main></body></html>
