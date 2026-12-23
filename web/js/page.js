@@ -43,4 +43,42 @@
   para("Match, caught and false alarm", "Match is the correlation between forecast and observed daily rain: 1 is perfect, 0 is no relation. Caught is the share of heavy-rain days that were forecast as heavy. A false alarm is a heavy forecast followed by less than 64.5 mm.");
   para("How sure we are", `Heavy rain hits many districts at once, so ${fmt(D.pairs)} district-days hold far less independent evidence than the count suggests. The ranges come from resampling whole weeks. ECMWF's lead over GFS in daily match is clear (${D.ecmwf_minus_gfs.r.map(v => v.toFixed(2)).join(" to ")}). Its lead in heavy-rain days caught is ${D.ecmwf_minus_gfs.heavy_pod[0] > 0 ? "clear too" : "not: it could be zero"}.`);
   para("Dates", `Monsoon scores cover ${nice(D.first)} to ${nice(D.last)}. Four island districts are left out because the grid has no point there. Page data built ${nice(D.built)}.`);
+
+  try {
+    const pr = await fetch("paper/study_results.json");
+    if (!pr.ok) throw new Error(pr.status);
+    const S2 = await pr.json();
+    const e1 = S2.exp1_alignment_audit, e2 = S2.exp2_extreme_skill_cv, e3 = S2.exp3_spatial_regimes, e4 = S2.exp4_intraseasonal_warnings;
+    const ec = e1.alignment_comparison.ecmwf, gf = e1.alignment_comparison.gfs;
+    const cv = e2.lomo_cv, regs = [...e3.by_region].sort((a, b) => b.ecmwf_r - a.ecmwf_r), qs = e3.by_rainfall_quartile;
+    const box = $("#paperBox");
+    const acts = el("div", { class: "paper-actions" },
+      el("a", { class: "paper-btn primary", href: "paper/monsoon2025_forecast_verification_audit.pdf", target: "_blank", rel: "noopener" }, "Open Manuscript PDF"),
+      el("a", { class: "paper-btn", href: "paper/monsoon2025_forecast_verification_audit.pdf", download: "" }, "Download PDF"),
+      el("a", { class: "paper-btn", href: "paper/study_results.json", download: "" }, "Download study_results.json")
+    );
+    const kpi = (v, k, sub) => el("div", { class: "paper-kpi" }, el("div", { class: "v" }, v), el("div", { class: "k" }, k), el("div", { class: "s" }, sub));
+    const kgrid = el("div", { class: "paper-kpis" },
+      kpi(`${ec.calendar_day.r.toFixed(2)} → ${ec.imd_day.r.toFixed(2)}`, "08:30 Alignment Gain", `${e1.per_district_delta_r.ecmwf.share_improved_pct.toFixed(1)}% of districts up`),
+      kpi(pct(cv.equal_alarm_ecmwf.pooled_oos.pod), "OOS Equal-Alarm POD", `4-fold LOMO (~46 mm)`),
+      kpi(cv.logistic_calibration.blend.bss.toFixed(3), "Blend Brier Skill", `ROC-AUC ${cv.logistic_calibration.blend.roc_auc.toFixed(3)}`),
+      kpi(cv.ols_blend.pooled_oos.r.toFixed(3), "OLS Blend OOS r", `MAE ${cv.ols_blend.pooled_oos.mae.toFixed(2)} mm`),
+      kpi(`${regs[0].ecmwf_r.toFixed(2)} vs ${regs.at(-1).ecmwf_r.toFixed(2)}`, "West Coast vs NE", `${e3.by_region.length} monsoon zones`),
+      kpi(`${e4.warnings_audit.stale_pct_median.toFixed(1)}%`, "Warning Stale Median", `${e4.warnings_audit.n_capture_days} live Dec captures`)
+    );
+    const fig = (src, alt, cap) => el("figure", { class: "paper-fig" }, el("img", { src, alt, loading: "lazy" }), el("figcaption", {}, cap));
+    const fgrid = el("div", { class: "paper-fig-grid" },
+      fig("paper/fig1_alignment_lag_sweep.png", "Figure 1: Hourly window lag sweep", `Figure 1. Hourly lag sweep peaks at 0 h shift (IMD 08:30 IST). Calendar mismatch cuts ECMWF r from ${ec.imd_day.r.toFixed(3)} to ${ec.calendar_day.r.toFixed(3)} and GFS from ${gf.imd_day.r.toFixed(3)} to ${gf.calendar_day.r.toFixed(3)}.`),
+      fig("paper/fig2_heavy_rain_skill_cv.png", "Figure 2: Threshold sweep and LOMO CV", `Figure 2. Heavy-rain precision–recall sweep and 4-fold leave-one-month-out equal-alarm CV (pooled OOS POD ${pct(cv.equal_alarm_ecmwf.pooled_oos.pod)}, CSI ${cv.equal_alarm_ecmwf.pooled_oos.csi.toFixed(3)}).`),
+      fig("paper/fig3_spatial_monsoon_regimes.png", "Figure 3: Spatial monsoon regimes across 752 districts", `Figure 3. 752 mainland districts colored by ECMWF daily r and 7-zone comparison (Q1 bias ${qs[0].ecmwf_bias_pct.toFixed(1)}% vs Q4 ${qs[3].ecmwf_bias_pct.toFixed(1)}%).`),
+      fig("paper/fig4_intraseasonal_warnings.png", "Figure 4: Monthly cycle and live IMD warnings", `Figure 4. Monthly June–September skill vs heavy-day volume and 9 live December 2026 IMD public warning captures (stale share ${e4.warnings_audit.stale_pct_min.toFixed(0)}–${e4.warnings_audit.stale_pct_max.toFixed(0)}%).`)
+    );
+    box.replaceChildren(
+      el("p", { class: "lede" }, "Aligning the Monsoon Clock: four reproducible experiments scoring short-lead ECMWF IFS 0.25° and NOAA GFS against IMD RF25_2025.nc across all 752 mainland districts (IMD's own NWP rain forecasts are not tested)."),
+      acts, kgrid, el("div", { class: "card" }, el("h3", {}, "Publication figures (vector PDF inside manuscript)"), fgrid)
+    );
+  } catch (err) {
+    const box = $("#paperBox");
+    if (box) box.replaceChildren(el("p", { class: "small" }, "Study files not found locally."));
+  }
 })();
